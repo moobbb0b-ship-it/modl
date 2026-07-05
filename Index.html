@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معرض الصور والرسائل - نسخة متطورة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            background-color: #f8fafc;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #6366f1;
+        }
+        .user-card {
+            background: white;
+            padding: 8px 16px 8px 8px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header with User Info -->
+        <header class="flex items-center justify-between mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div class="flex items-center gap-4">
+                <div class="gradient-bg p-3 rounded-xl text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">معرض الصور والرسائل</h1>
+                    <p class="text-gray-500 text-sm">شارك صورك ورسائلك مع الجميع</p>
+                </div>
+            </div>
+            <div id="userInfo" class="user-card">
+                <div class="flex items-center gap-3">
+                    <img id="userAvatar" src="" alt="صورة المستخدم" class="user-avatar hidden">
+                    <div>
+                        <p id="userName" class="text-sm font-medium text-gray-800">زائر</p>
+                        <p id="userId" class="text-xs text-gray-400">غير مسجل</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Post Form -->
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                </svg>
+                إنشاء منشور جديد
+            </h2>
+            <form id="postForm" class="space-y-4">
+                <input type="hidden" id="userHash" value="">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">الرسالة 💬</label>
+                    <textarea id="message" required class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all" placeholder="اكتب رسالتك هنا..." rows="3"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">الصورة (اختياري) 🖼️</label>
+                    <div class="relative group">
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        <label for="imageInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition-all">
+                            <div id="imagePreview" class="flex flex-col items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span class="text-sm text-gray-500 mt-2">انقر لاختيار صورة</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" id="submitBtn" class="w-full gradient-bg text-white font-bold py-3 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50">
+                    نشر المنشور
+                </button>
+            </form>
+        </section>
+
+        <!-- Posts List -->
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="postsCount" class="text-xl font-bold text-gray-800">جميع المنشورات (0)</h2>
+                <div class="flex items-center gap-2 text-xs text-gray-400">
+                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    تحديث تلقائي كل 5 ثوانٍ
+                </div>
+            </div>
+            <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Posts will be injected here -->
+                <div class="col-span-full flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-dashed border-gray-200">
+                    <div class="text-gray-300 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-gray-500">لا توجد منشورات بعد. كن أول من ينشر!</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-gray-400 text-sm">
+            <p>جميع المنشورات عامة ومرئية للجميع</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = 'https://snap-note-gallery.preview.emergentagent.com/api';
+        const postsContainer = document.getElementById('postsContainer');
+        const postsCountLabel = document.getElementById('postsCount');
+        const postForm = document.getElementById('postForm');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const submitBtn = document.getElementById('submitBtn');
+        const userHashInput = document.getElementById('userHash');
+
+        // استخراج معرف المستخدم من URL
+        function getUserFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const hash = params.get('user');
+            if (hash) {
+                userHashInput.value = hash;
+                getUserInfo(hash);
+            }
+        }
+
+        // الحصول على معلومات المستخدم من الهاش
+        async function getUserInfo(hash) {
+            try {
+                const response = await fetch(`${API_BASE}/user/${hash}`);
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('userName').textContent = user.first_name || user.username;
+                    document.getElementById('userId').textContent = `🆔 ${hash.substring(0, 8)}...`;
+                    
+                    if (user.photo_url) {
+                        const avatar = document.getElementById('userAvatar');
+                        avatar.src = user.photo_url;
+                        avatar.classList.remove('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user info:', error);
+            }
+        }
+
+        // Handle Image Preview
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" class="h-28 w-full object-cover rounded-lg">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Load Posts
+        async function loadPosts() {
+            try {
+                const response = await fetch(`${API_BASE}/posts`);
+                const posts = await response.json();
+                
+                postsCountLabel.textContent = `جميع المنشورات (${posts.length})`;
+                
+                if (posts.length === 0) {
+                    postsContainer.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-dashed border-gray-200">
+                            <p class="text-gray-500">لا توجد منشورات بعد. كن أول من ينشر!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                postsContainer.innerHTML = posts.map(post => `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col group">
+                        ${post.image_data ? `
+                            <div class="h-48 overflow-hidden">
+                                <img src="${post.image_data}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            </div>
+                        ` : ''}
+                        <div class="p-5 flex-1 flex flex-col">
+                            ${post.user_hash ? `<div class="text-xs text-indigo-600 mb-2">👤 ${post.user_hash.substring(0, 8)}...</div>` : ''}
+                            <p class="text-gray-800 mb-4 flex-1 whitespace-pre-wrap">${escapeHtml(post.message)}</p>
+                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
+                                <span class="text-[10px] text-gray-400">${new Date(post.created_at).toLocaleString('ar-EG')}</span>
+                                ${post.user_hash === userHashInput.value ? `
+                                    <button onclick="deletePost('${post.id}')" class="text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading posts:', error);
+            }
+        }
+
+        // Create Post
+        postForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const message = document.getElementById('message').value;
+            const file = imageInput.files[0];
+            const user_hash = userHashInput.value || 'guest_' + Date.now();
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'جاري النشر...';
+
+            let image_data = null;
+            if (file) {
+                image_data = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            try {
+                await fetch(`${API_BASE}/posts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        message, 
+                        image_data,
+                        user_hash: user_hash
+                    })
+                });
+
+                postForm.reset();
+                imagePreview.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span class="text-sm text-gray-500 mt-2">انقر لاختيار صورة</span>
+                `;
+                loadPosts();
+            } catch (error) {
+                alert('حدث خطأ أثناء النشر');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'نشر المنشور';
+            }
+        };
+
+        // Delete Post
+        async function deletePost(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المنشور؟')) {
+                try {
+                    await fetch(`${API_BASE}/posts/${id}`, { method: 'DELETE' });
+                    loadPosts();
+                } catch (error) {
+                    alert('حدث خطأ أثناء الحذف');
+                }
+            }
+        }
+
+        // Helper to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // تهيئة المستخدم
+        getUserFromURL();
+
+        // Initial load and interval
+        loadPosts();
+        setInterval(loadPosts, 5000);
+    </script>
+</body>
+</html>
